@@ -1,4 +1,4 @@
-# BrSE Nihongo 18M
+# BrSE Nihongo
 
 Web app for tracking an 18-month Japanese self-study plan (N5 to N2), built for automotive and embedded engineering students preparing for Bridge SE (BrSE) roles.
 
