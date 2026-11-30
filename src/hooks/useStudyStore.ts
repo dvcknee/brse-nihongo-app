@@ -136,6 +136,49 @@ export function useStudyStore() {
     setState(DEFAULT_STATE);
   };
 
+  const exportProgressJson = (): string => {
+    return JSON.stringify(
+      {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state,
+      },
+      null,
+      2
+    );
+  };
+
+  const importProgressJson = (rawJson: string): { ok: boolean; error?: string } => {
+    try {
+      const parsed = JSON.parse(rawJson) as { data?: Partial<StudyState> } & Partial<StudyState>;
+      const source = parsed.data ?? parsed;
+      if (!source || typeof source !== 'object') {
+        return { ok: false, error: 'File JSON không đúng định dạng backup.' };
+      }
+      setState({
+        currentMonth:
+          typeof source.currentMonth === 'number'
+            ? Math.max(1, Math.min(18, Math.round(source.currentMonth)))
+            : 1,
+        checkedTasks:
+          source.checkedTasks && typeof source.checkedTasks === 'object' ? source.checkedTasks : {},
+        dailyDoneByDate:
+          source.dailyDoneByDate && typeof source.dailyDoneByDate === 'object'
+            ? source.dailyDoneByDate
+            : {},
+        platformMetrics:
+          source.platformMetrics && typeof source.platformMetrics === 'object'
+            ? source.platformMetrics
+            : {},
+        masteredTermIds: Array.isArray(source.masteredTermIds) ? source.masteredTermIds : [],
+        customTerms: Array.isArray(source.customTerms) ? source.customTerms : [],
+      });
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Không đọc được file JSON. Kiểm tra lại nội dung file.' };
+    }
+  };
+
   const allTerms = useMemo(
     () => [...state.customTerms, ...INITIAL_TECH_TERMS],
     [state.customTerms]
@@ -230,5 +273,7 @@ export function useStudyStore() {
     addCustomTerm,
     removeCustomTerm,
     resetAllProgress,
+    exportProgressJson,
+    importProgressJson,
   };
 }

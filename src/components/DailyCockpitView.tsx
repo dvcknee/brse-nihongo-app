@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -25,6 +25,26 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function playCompletionBeep() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch {
+    // Ignore audio context restrictions
+  }
+}
+
 export function DailyCockpitView({
   todayCompletedBlocks,
   todayMinutes,
@@ -36,32 +56,67 @@ export function DailyCockpitView({
   const [activeBlockId, setActiveBlockId] = useState<string>(DAILY_BLOCKS[0].id);
   const [secondsLeft, setSecondsLeft] = useState<number>(DAILY_BLOCKS[0].durationMinutes * 60);
   const [isRunning, setIsRunning] = useState<boolean>(false);
+  const endTimeRef = useRef<number | null>(null);
 
   const activeBlock: DailyBlock =
     DAILY_BLOCKS.find((b) => b.id === activeBlockId) ?? DAILY_BLOCKS[0];
 
+  // Timestamp-based countdown so switching to WaniKani/Bunpro tabs never drifts
   useEffect(() => {
-    if (!isRunning) return;
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setIsRunning(false);
-          onToggleBlock(activeBlockId, true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
+    if (!isRunning) {
+      endTimeRef.current = null;
+      return;
+    }
+
+    if (endTimeRef.current === null) {
+      endTimeRef.current = Date.now() + secondsLeft * 1000;
+    }
+
+    const syncClock = () => {
+      if (endTimeRef.current === null) return;
+      const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining === 0) {
+        endTimeRef.current = null;
+        setIsRunning(false);
+        onToggleBlock(activeBlockId, true);
+        playCompletionBeep();
+      }
+    };
+
+    const interval = window.setInterval(syncClock, 250);
+    document.addEventListener('visibilitychange', syncClock);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', syncClock);
+    };
   }, [isRunning, activeBlockId, onToggleBlock]);
 
+  const toggleRunning = () => {
+    if (isRunning) {
+      if (endTimeRef.current !== null) {
+        const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+        setSecondsLeft(remaining);
+      }
+      endTimeRef.current = null;
+      setIsRunning(false);
+    } else {
+      const startSeconds = secondsLeft > 0 ? secondsLeft : activeBlock.durationMinutes * 60;
+      setSecondsLeft(startSeconds);
+      endTimeRef.current = Date.now() + startSeconds * 1000;
+      setIsRunning(true);
+    }
+  };
+
   const selectBlockForTimer = (block: DailyBlock) => {
+    endTimeRef.current = null;
     setIsRunning(false);
     setActiveBlockId(block.id);
     setSecondsLeft(block.durationMinutes * 60);
   };
 
   const resetTimer = () => {
+    endTimeRef.current = null;
     setIsRunning(false);
     setSecondsLeft(activeBlock.durationMinutes * 60);
   };
@@ -155,15 +210,14 @@ export function DailyCockpitView({
 
         {/* Right: Focus Timer + 7-Day Consistency */}
         <div className="card timer-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <h3 className="section-title" style={{ fontSize: '1.08rem' }}>
-                Đồng hồ Tập trung (Focus Timer)
-              </h3>
-              <p className="section-subtitle" style={{ fontSize: '0.8rem' }}>
-                Tự động tích hoàn thành phiên khi đếm ngược về 00:00.
-              </p>
-            </div>
+          <div>
+            <h3 className="section-title" style={{ fontSize: '1.08rem' }}>
+              Đồng hồ Tập trung (Focus Timer)
+            </h3>
+            <p className="section-subtitle" style={{ fontSize: '0.8rem' }}>
+              Đếm theo mốc thời gian thực, không bị chậm khi bạn chuyển sang tab WaniKani hay
+              Bunpro.
+            </p>
           </div>
 
           <div className="timer-display">
@@ -172,11 +226,7 @@ export function DailyCockpitView({
             </div>
             <div className="timer-clock">{formatClock(secondsLeft)}</div>
             <div className="timer-controls">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setIsRunning((r) => !r)}
-              >
+              <button type="button" className="btn btn-primary" onClick={toggleRunning}>
                 {isRunning ? <Pause size={16} /> : <Play size={16} />}
                 <span>{isRunning ? 'Tạm dừng' : 'Bắt đầu'}</span>
               </button>

@@ -39,6 +39,7 @@ export function GlossaryView({
   onRemoveCustomTerm,
 }: GlossaryViewProps) {
   const [category, setCategory] = useState<CategoryFilter>('Tất cả');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [showReading, setShowReading] = useState<boolean>(true);
   const [flashcardMode, setFlashcardMode] = useState<boolean>(false);
   const [cardIndex, setCardIndex] = useState<number>(0);
@@ -55,12 +56,25 @@ export function GlossaryView({
   const [exampleVi, setExampleVi] = useState('');
 
   const filteredTerms = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return terms.filter((t) => {
-      if (category === 'Tất cả') return true;
-      if (category === 'Chưa thuộc') return !masteredTermIds.includes(t.id);
-      return t.category === category;
+      const matchesCat =
+        category === 'Tất cả'
+          ? true
+          : category === 'Chưa thuộc'
+            ? !masteredTermIds.includes(t.id)
+            : t.category === category;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
+        t.kanji.toLowerCase().includes(q) ||
+        t.kana.toLowerCase().includes(q) ||
+        t.romaji.toLowerCase().includes(q) ||
+        t.meaningVi.toLowerCase().includes(q) ||
+        (t.hanViet ?? '').toLowerCase().includes(q)
+      );
     });
-  }, [terms, category, masteredTermIds]);
+  }, [terms, category, masteredTermIds, searchQuery]);
 
   const safeIndex = filteredTerms.length > 0 ? cardIndex % filteredTerms.length : 0;
   const activeCard = filteredTerms[safeIndex];
@@ -255,7 +269,7 @@ export function GlossaryView({
         </form>
       )}
 
-      {/* Filter Bar */}
+      {/* Filter & Search Bar */}
       <div className="filter-bar">
         <div className="filter-pills">
           {CATEGORIES.map((cat) => (
@@ -273,9 +287,35 @@ export function GlossaryView({
             </button>
           ))}
         </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
-          Đã thuộc: <strong>{masteredCount}</strong> / {terms.length} thuật ngữ
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="field-group" style={{ minWidth: '220px' }}>
+            <label htmlFor="glossary-search" className="field-label" style={{ fontSize: '0.72rem' }}>
+              Tìm kiếm thuật ngữ
+            </label>
+            <input
+              id="glossary-search"
+              type="search"
+              className="text-input"
+              placeholder="Kanji, Kana, Romaji hoặc nghĩa..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCardIndex(0);
+              }}
+            />
+          </div>
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.78rem',
+              color: 'var(--ink-secondary)',
+              alignSelf: 'flex-end',
+              paddingBottom: '0.45rem',
+            }}
+          >
+            Đã thuộc: <strong>{masteredCount}</strong>/{terms.length}
+          </span>
+        </div>
       </div>
 
       {/* Flashcard Mode */}

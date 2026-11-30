@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 import {
   BookMarked,
   Briefcase,
   CalendarClock,
+  Download,
   Flame,
   Globe,
   Map,
   RotateCcw,
+  Upload,
 } from 'lucide-react';
 import { useStudyStore } from './hooks/useStudyStore';
 import { RoadmapView } from './components/RoadmapView';
@@ -20,6 +22,8 @@ type TabKey = 'roadmap' | 'daily' | 'platforms' | 'glossary' | 'horenso';
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('roadmap');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     state,
@@ -39,7 +43,39 @@ export default function App() {
     addCustomTerm,
     removeCustomTerm,
     resetAllProgress,
+    exportProgressJson,
+    importProgressJson,
   } = useStudyStore();
+
+  const showNotice = (msg: string) => {
+    setBackupNotice(msg);
+    window.setTimeout(() => setBackupNotice((curr) => (curr === msg ? null : curr)), 3500);
+  };
+
+  const handleExport = () => {
+    const json = exportProgressJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `brse-nihongo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showNotice('Đã tải xuống file sao lưu JSON.');
+  };
+
+  const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      const res = importProgressJson(content);
+      showNotice(res.ok ? 'Đã khôi phục tiến độ thành công.' : (res.error ?? 'Lỗi khôi phục.'));
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
 
   const handleReset = () => {
     if (!confirmReset) {
@@ -194,17 +230,40 @@ export default function App() {
       <footer className="app-footer">
         <div className="app-footer-inner">
           <span>
-            Dữ liệu tiến độ, lịch học và sổ tay thuật ngữ được lưu tự động trên trình duyệt
-            (LocalStorage).
+            {backupNotice ??
+              'Dữ liệu tiến độ, lịch học và sổ tay thuật ngữ được lưu tự động trong trình duyệt (LocalStorage).'}
           </span>
-          <button
-            type="button"
-            className="btn btn-danger-ghost"
-            onClick={handleReset}
-          >
-            <RotateCcw size={14} />
-            <span>{confirmReset ? 'Nhấn lần nữa để xác nhận xóa tiến độ' : 'Đặt lại tiến độ'}</span>
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              style={{ display: 'none' }}
+              onChange={handleImportFile}
+            />
+            <button type="button" className="btn btn-outline" onClick={handleExport}>
+              <Download size={14} />
+              <span>Xuất JSON</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload size={14} />
+              <span>Nhập JSON</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger-ghost"
+              onClick={handleReset}
+            >
+              <RotateCcw size={14} />
+              <span>
+                {confirmReset ? 'Nhấn lần nữa để xác nhận xóa' : 'Đặt lại tiến độ'}
+              </span>
+            </button>
+          </div>
         </div>
       </footer>
     </div>
