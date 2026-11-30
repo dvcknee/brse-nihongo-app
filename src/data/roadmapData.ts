@@ -374,7 +374,7 @@ export const DAILY_BLOCKS: DailyBlock[] = [
   },
   {
     id: 'evening-bunpro',
-    slot: 'Buổi tối — Phiên 1',
+    slot: 'Buổi tối (Phiên 1)',
     timeWindow: 'Sau khi hoàn thành bài tập chuyên ngành',
     durationMinutes: 30,
     title: 'Luyện ngữ pháp gõ câu chủ động',
@@ -386,7 +386,7 @@ export const DAILY_BLOCKS: DailyBlock[] = [
   },
   {
     id: 'evening-satori',
-    slot: 'Buổi tối — Phiên 2',
+    slot: 'Buổi tối (Phiên 2)',
     timeWindow: 'Kết thúc phiên học 70 phút buổi tối',
     durationMinutes: 40,
     title: 'Đọc hiểu & Phân tích cú pháp',
@@ -505,7 +505,7 @@ export const INITIAL_TECH_TERMS: TechTerm[] = [
     kana: 'せいぎょ',
     romaji: 'Seigyo',
     hanViet: 'Chế Ngự',
-    meaningVi: 'Điều khiển (Control — vd: điều khiển phanh, động cơ)',
+    meaningVi: 'Điều khiển (vd: điều khiển phanh, động cơ)',
     meaningEn: 'Control (e.g. Brake/Engine Control)',
     category: 'Embedded & Ô tô',
     exampleJp: '自動ブレーキ制御のロジックを修正しました。',
@@ -552,7 +552,7 @@ export const INITIAL_TECH_TERMS: TechTerm[] = [
 export const HORENSO_TEMPLATES: HorensoTemplate[] = [
   {
     id: 'horenso-progress',
-    badge: '報告 • Báo cáo tiến độ',
+    badge: '報告 (Báo cáo tiến độ)',
     title: 'Email Báo cáo Tiến độ Hàng ngày (Horenso)',
     scenario: 'Gửi Leader hoặc khách hàng Nhật cuối ngày để cập nhật tiến độ task và vấn đề phát sinh.',
     subject: '【進捗報告】ECU通信モジュール開発（2026/11/30）',
@@ -598,7 +598,7 @@ Trân trọng cảm ơn.`,
   },
   {
     id: 'horenso-delay',
-    badge: '連絡 • Cảnh báo trễ Deadline',
+    badge: '連絡 (Cảnh báo trễ hạn)',
     title: 'Mẫu câu Xin lỗi & Báo sớm khi có nguy cơ trễ hạn',
     scenario: 'Nguyên tắc vàng tại công ty Nhật: Báo ngay khi thấy rủi ro trễ hạn, kèm nguyên nhân & phương án khắc phục.',
     subject: '【お詫び・ご相談】結合テスト完了予定日の変更について',
@@ -643,7 +643,7 @@ Xin hỏi tôi có thể tiến hành theo lịch trình trên không ạ?`,
   },
   {
     id: 'horenso-qa',
-    badge: '相談 • Q&A Spec Sheet',
+    badge: '相談 (Q&A Spec Sheet)',
     title: 'Đặt câu hỏi xác nhận Spec (Q&A Sheet) chuẩn BrSE',
     scenario: 'Khi tài liệu đặc tả bị mơ hồ, luôn đưa ra giả định (Phương án đề xuất) để khách hàng chỉ cần chọn Yes/No.',
     subject: '【仕様確認】異常検出時の動作仕様について（Q&A #14）',
@@ -661,7 +661,7 @@ Xin hỏi tôi có thể tiến hành theo lịch trình trên không ạ?`,
 特段のご指定がなければ、【案A】にて実装を進めたく存じます。
 ご教示のほどよろしくお願いいたします。`,
     bodyVi: `■ Tài liệu liên quan
-・Tài liệu thiết kế chi tiết điều khiển AEB v1.2 (Trang 24 — Luồng xử lý bất thường)
+・Tài liệu thiết kế chi tiết điều khiển AEB v1.2 (Trang 24, Luồng xử lý bất thường)
 
 ■ Nội dung câu hỏi
 Khi tín hiệu cảm biến mất 3 lần liên tiếp thì đèn cảnh báo sẽ bật sáng.

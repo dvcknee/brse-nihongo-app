@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, FileText } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { HORENSO_TEMPLATES } from '../data/roadmapData';
 
 export function HorensoView() {
@@ -22,14 +22,10 @@ export function HorensoView() {
         <div>
           <h2 className="section-title">Business Japanese: Keigo &amp; Horenso (報告・連絡・相談)</h2>
           <p className="section-subtitle">
-            Bộ mẫu giao tiếp thực chiến Giai đoạn 4 cho kỹ sư BrSE: báo cáo tiến độ, cảnh báo sớm
-            trễ deadline và đặt câu hỏi xác nhận Spec (Q&amp;A Sheet) với khách hàng Nhật.
+            Các mẫu email và Q&amp;A dùng trong Giai đoạn 4: báo cáo tiến độ, báo sớm rủi ro trễ
+            hạn và đặt câu hỏi xác nhận Spec với khách hàng Nhật.
           </p>
         </div>
-        <span className="material-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-          <FileText size={14} />
-          <span>3 Mẫu cốt lõi BrSE</span>
-        </span>
       </div>
 
       <div className="template-grid">
@@ -50,14 +46,14 @@ export function HorensoView() {
                   <span
                     className="category-tag"
                     style={{
-                      background: 'var(--accent-hanko-soft)',
-                      color: 'var(--accent-hanko)',
+                      background: 'var(--accent-primary-soft)',
+                      color: 'var(--accent-primary)',
                       fontWeight: 700,
                     }}
                   >
                     {tpl.badge}
                   </span>
-                  <h3 className="section-title" style={{ marginTop: '0.4rem', fontSize: '1.1rem' }}>
+                  <h3 className="section-title" style={{ marginTop: '0.4rem', fontSize: '1.08rem' }}>
                     {tpl.title}
                   </h3>
                   <p className="section-subtitle">{tpl.scenario}</p>
@@ -80,10 +76,10 @@ export function HorensoView() {
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.74rem',
                       fontWeight: 700,
-                      color: 'var(--accent-blueprint)',
+                      color: 'var(--accent-primary)',
                     }}
                   >
-                    BẢN TIẾNG NHẬT • 件名: {tpl.subject}
+                    Bản tiếng Nhật | 件名: {tpl.subject}
                   </div>
                   <pre>{tpl.bodyJp}</pre>
                 </div>
@@ -97,7 +93,7 @@ export function HorensoView() {
                       color: 'var(--ink-secondary)',
                     }}
                   >
-                    BẢN DỊCH NGHĨA TIẾNG VIỆT
+                    Bản dịch nghĩa tiếng Việt
                   </div>
                   <pre>{tpl.bodyVi}</pre>
                 </div>

@@ -53,19 +53,17 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {/* Top Command Header */}
+      {/* Top Header */}
       <header className="top-header">
         <div className="top-header-inner">
           <div className="brand-group">
-            <div className="hanko-seal" aria-hidden="true">
-              橋
+            <div className="brand-mark" aria-hidden="true">
+              日
             </div>
             <div>
-              <h1 className="brand-title">
-                Kakehashi BrSE <span className="brand-jp">架け橋</span>
-              </h1>
+              <h1 className="brand-title">BrSE Nihongo 18M</h1>
               <p className="brand-subtitle">
-                Lộ trình Tiếng Nhật Thực chiến 18 Tháng • Mục tiêu N2/N3 Kỹ thuật &amp; Ô tô số
+                Lộ trình Tiếng Nhật 18 Tháng (N5 đến N2 Kỹ thuật &amp; Ô tô số)
               </p>
             </div>
           </div>
@@ -82,7 +80,7 @@ export default function App() {
               </strong>
             </div>
             <div className="header-pill" title="Chuỗi ngày duy trì">
-              <Flame size={14} color="#f87171" />
+              <Flame size={14} color="var(--accent-primary)" />
               <strong>{streakDays} ngày</strong>
             </div>
           </div>

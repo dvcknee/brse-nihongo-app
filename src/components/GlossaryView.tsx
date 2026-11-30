@@ -71,7 +71,7 @@ export function GlossaryView({
     onAddTerm({
       kanji: kanji.trim(),
       kana: kana.trim() || kanji.trim(),
-      romaji: romaji.trim() || '—',
+      romaji: romaji.trim() || '-',
       meaningVi: meaningVi.trim(),
       meaningEn: '',
       category: termCategory,
@@ -134,63 +134,112 @@ export function GlossaryView({
         </div>
       </div>
 
-      {/* Add Term Form */}
+      {/* Add Term Form (Explicit Labels Above Every Input) */}
       {showAddForm && (
         <form className="card add-term-form" onSubmit={handleSubmit}>
-          <input
-            type="text"
-            className="text-input"
-            placeholder="Chữ Nhật / Kanji * (vd: 障害対応)"
-            value={kanji}
-            onChange={(e) => setKanji(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            className="text-input"
-            placeholder="Hiragana / Katakana (vd: しょうがいたいおう)"
-            value={kana}
-            onChange={(e) => setKana(e.target.value)}
-          />
-          <input
-            type="text"
-            className="text-input"
-            placeholder="Romaji (vd: Shougai Taiou)"
-            value={romaji}
-            onChange={(e) => setRomaji(e.target.value)}
-          />
-          <input
-            type="text"
-            className="text-input"
-            placeholder="Nghĩa tiếng Việt * (vd: Xử lý sự cố)"
-            value={meaningVi}
-            onChange={(e) => setMeaningVi(e.target.value)}
-            required
-          />
-          <select
-            className="text-input"
-            value={termCategory}
-            onChange={(e) => setTermCategory(e.target.value as TechTerm['category'])}
-          >
-            <option value="Spec & Thiết kế">Spec &amp; Thiết kế</option>
-            <option value="Embedded & Ô tô">Embedded &amp; Ô tô</option>
-            <option value="Kiểm thử & QA">Kiểm thử &amp; QA</option>
-            <option value="Giao tiếp BrSE">Giao tiếp BrSE</option>
-          </select>
-          <input
-            type="text"
-            className="text-input"
-            placeholder="Câu ví dụ tiếng Nhật (tùy chọn)"
-            value={exampleJp}
-            onChange={(e) => setExampleJp(e.target.value)}
-          />
-          <input
-            type="text"
-            className="text-input"
-            placeholder="Dịch ví dụ tiếng Việt (tùy chọn)"
-            value={exampleVi}
-            onChange={(e) => setExampleVi(e.target.value)}
-          />
+          <div className="field-group">
+            <label htmlFor="term-kanji" className="field-label">
+              Chữ Nhật / Kanji *
+            </label>
+            <input
+              id="term-kanji"
+              type="text"
+              className="text-input"
+              placeholder="VD: 障害対応"
+              value={kanji}
+              onChange={(e) => setKanji(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="term-kana" className="field-label">
+              Hiragana / Katakana
+            </label>
+            <input
+              id="term-kana"
+              type="text"
+              className="text-input"
+              placeholder="VD: しょうがいたいおう"
+              value={kana}
+              onChange={(e) => setKana(e.target.value)}
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="term-romaji" className="field-label">
+              Romaji
+            </label>
+            <input
+              id="term-romaji"
+              type="text"
+              className="text-input"
+              placeholder="VD: Shougai Taiou"
+              value={romaji}
+              onChange={(e) => setRomaji(e.target.value)}
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="term-meaning" className="field-label">
+              Nghĩa tiếng Việt *
+            </label>
+            <input
+              id="term-meaning"
+              type="text"
+              className="text-input"
+              placeholder="VD: Xử lý sự cố"
+              value={meaningVi}
+              onChange={(e) => setMeaningVi(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="term-category" className="field-label">
+              Nhóm thuật ngữ
+            </label>
+            <select
+              id="term-category"
+              className="text-input"
+              value={termCategory}
+              onChange={(e) => setTermCategory(e.target.value as TechTerm['category'])}
+            >
+              <option value="Spec & Thiết kế">Spec &amp; Thiết kế</option>
+              <option value="Embedded & Ô tô">Embedded &amp; Ô tô</option>
+              <option value="Kiểm thử & QA">Kiểm thử &amp; QA</option>
+              <option value="Giao tiếp BrSE">Giao tiếp BrSE</option>
+            </select>
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="term-example-jp" className="field-label">
+              Câu ví dụ (Tiếng Nhật)
+            </label>
+            <input
+              id="term-example-jp"
+              type="text"
+              className="text-input"
+              placeholder="Tùy chọn"
+              value={exampleJp}
+              onChange={(e) => setExampleJp(e.target.value)}
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="term-example-vi" className="field-label">
+              Dịch ví dụ (Tiếng Việt)
+            </label>
+            <input
+              id="term-example-vi"
+              type="text"
+              className="text-input"
+              placeholder="Tùy chọn"
+              value={exampleVi}
+              onChange={(e) => setExampleVi(e.target.value)}
+            />
+          </div>
+
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
               Lưu vào sổ tay
@@ -366,12 +415,12 @@ export function GlossaryView({
                       <span
                         className="category-tag"
                         style={{
-                          background: 'var(--accent-hanko-soft)',
-                          color: 'var(--accent-hanko)',
+                          background: 'var(--accent-primary-soft)',
+                          color: 'var(--accent-primary)',
                           fontWeight: 700,
                         }}
                       >
-                        Roadmap Core
+                        Trong lộ trình
                       </span>
                     )}
                     {isCustom && (

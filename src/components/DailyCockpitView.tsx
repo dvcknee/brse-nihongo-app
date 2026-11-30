@@ -74,23 +74,21 @@ export function DailyCockpitView({
         <div>
           <h2 className="section-title">Lịch trình Phân bổ Thời gian Mẫu (2 Giờ / Ngày)</h2>
           <p className="section-subtitle">
-            Thiết kế để không xung đột với lịch học chuyên ngành trên giảng đường và thời gian lập
-            trình: Sáng 30p • Trưa 20p • Tối 70p (30p Bunpro + 40p Satori).
+            Phân bổ 2 giờ/ngày (Sáng 30p, Trưa 20p, Tối 30p Bunpro + 40p Satori) để không trùng
+            lịch học chuyên ngành và lập trình.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-          <span
-            className="material-chip"
-            style={{
-              background: 'var(--accent-matcha-soft)',
-              color: 'var(--accent-matcha)',
-              borderColor: 'rgba(31, 122, 90, 0.25)',
-              fontFamily: 'var(--font-mono)',
-            }}
-          >
-            Hôm nay: {todayMinutes} / {totalDailyMinutes} phút ({progressPct}%)
-          </span>
-        </div>
+        <span
+          className="material-chip"
+          style={{
+            background: 'var(--accent-success-soft)',
+            color: 'var(--accent-success)',
+            borderColor: 'rgba(21, 115, 71, 0.25)',
+            fontFamily: 'var(--font-mono)',
+          }}
+        >
+          Hôm nay: {todayMinutes}/{totalDailyMinutes} phút ({progressPct}%)
+        </span>
       </div>
 
       <div className="daily-grid">
@@ -110,15 +108,7 @@ export function DailyCockpitView({
                 <div className="block-top">
                   <div>
                     <span className="block-slot">{block.slot}</span>
-                    <span
-                      style={{
-                        marginLeft: '0.5rem',
-                        fontSize: '0.78rem',
-                        color: 'var(--ink-muted)',
-                      }}
-                    >
-                      • {block.timeWindow}
-                    </span>
+                    <span className="block-window">{block.timeWindow}</span>
                   </div>
                   <span className="block-duration">{block.durationMinutes} phút</span>
                 </div>
@@ -178,7 +168,7 @@ export function DailyCockpitView({
 
           <div className="timer-display">
             <div className="timer-session-label">
-              {activeBlock.slot} • {activeBlock.platformName} ({activeBlock.durationMinutes} phút)
+              {activeBlock.slot}: {activeBlock.platformName} ({activeBlock.durationMinutes} phút)
             </div>
             <div className="timer-clock">{formatClock(secondsLeft)}</div>
             <div className="timer-controls">
@@ -190,7 +180,7 @@ export function DailyCockpitView({
                 {isRunning ? <Pause size={16} /> : <Play size={16} />}
                 <span>{isRunning ? 'Tạm dừng' : 'Bắt đầu'}</span>
               </button>
-              <button type="button" className="btn btn-ghost-dark" onClick={resetTimer}>
+              <button type="button" className="btn btn-outline" onClick={resetTimer}>
                 <RotateCcw size={15} />
                 <span>Đặt lại</span>
               </button>
@@ -217,7 +207,7 @@ export function DailyCockpitView({
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.78rem',
                   fontWeight: 700,
-                  color: 'var(--accent-hanko)',
+                  color: 'var(--accent-primary)',
                 }}
               >
                 <Flame size={15} />

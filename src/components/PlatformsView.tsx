@@ -1,4 +1,4 @@
-import { ExternalLink, Layers } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { CORE_PLATFORMS } from '../data/roadmapData';
 
 interface PlatformsViewProps {
@@ -13,14 +13,10 @@ export function PlatformsView({ platformMetrics, onUpdateMetric }: PlatformsView
         <div>
           <h2 className="section-title">Bộ 5 Trang web Học tập Tinh gọn (1 Mục = 1 Nền tảng)</h2>
           <p className="section-subtitle">
-            Tránh phân tâm và tối ưu thời gian ngồi máy tính của dân kỹ thuật: chỉ dùng đúng 5 nền
-            tảng cốt lõi và ghi chú chỉ số cá nhân trực tiếp bên dưới.
+            Mỗi kỹ năng dùng đúng một nền tảng cố định. Bạn có thể ghi chú chỉ số cá nhân để theo
+            dõi tiến độ ngay trên trang.
           </p>
         </div>
-        <span className="material-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-          <Layers size={14} />
-          <span>5 Nền tảng duy nhất</span>
-        </span>
       </div>
 
       <div className="platform-grid">
@@ -28,22 +24,19 @@ export function PlatformsView({ platformMetrics, onUpdateMetric }: PlatformsView
           <article key={platform.id} className="card platform-card">
             <div className="platform-head">
               <div>
-                <div className="platform-order">
-                  0{platform.order} • {platform.goal}
+                <div className="platform-goal">
+                  {platform.order}. {platform.goal}
                 </div>
                 <h3 className="platform-name">{platform.name}</h3>
                 <div className="platform-domain">{platform.domain}</div>
               </div>
-              <span className="platform-tag">{platform.tag}</span>
+              <span className="category-tag">{platform.tag}</span>
             </div>
 
             <p className="platform-rationale">{platform.rationale}</p>
 
-            <div className="metric-input-group">
-              <label
-                htmlFor={`metric-${platform.id}`}
-                className="metric-input-label"
-              >
+            <div className="field-group">
+              <label htmlFor={`metric-${platform.id}`} className="field-label">
                 Ghi chú tiến độ ({platform.metricLabel})
               </label>
               <input
@@ -61,11 +54,17 @@ export function PlatformsView({ platformMetrics, onUpdateMetric }: PlatformsView
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingTop: '0.4rem',
+                paddingTop: '0.45rem',
                 borderTop: '1px solid var(--border-subtle)',
               }}
             >
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.74rem',
+                  color: 'var(--ink-muted)',
+                }}
+              >
                 Áp dụng: {platform.bestPhases}
               </span>
               <a

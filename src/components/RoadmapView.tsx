@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, Check, Compass, Target } from 'lucide-react';
+import { BookOpen, Check, Target } from 'lucide-react';
 import { PhaseId, ROADMAP_PHASES, RoadmapPhase } from '../data/roadmapData';
 
 interface RoadmapViewProps {
@@ -39,26 +39,21 @@ export function RoadmapView({
 
   return (
     <div>
-      {/* Hero Blueprint */}
-      <section className="hero-blueprint">
+      {/* Overview Panel */}
+      <section className="overview-panel">
         <div>
-          <div className="hero-eyebrow">
-            <Compass size={14} />
-            <span>BRSE &amp; AUTOMOTIVE JAPANESE BLUEPRINT • 18 THÁNG</span>
-          </div>
-          <h2 className="hero-title">
-            Từ N5 đến N2 Thực chiến — Đọc Spec, Viết Horenso &amp; Phỏng vấn Kỹ thuật
+          <h2 className="overview-title">
+            Lộ trình N5 đến N2 trong 18 tháng: Đọc Spec, Horenso &amp; Phỏng vấn Kỹ thuật
           </h2>
-          <p className="hero-desc">
-            Thiết kế tối ưu cho sinh viên ngành kỹ thuật (<strong>Công nghệ Ô tô số / Embedded</strong>)
-            với mục tiêu trở thành <strong>Kỹ sư Cầu nối (BrSE)</strong>. Tập trung 100% vào đầu ra
-            thực tế thay vì học lan man.
+          <p className="overview-desc">
+            Dành cho sinh viên Công nghệ Ô tô số và phần mềm nhúng hướng tới vị trí Kỹ sư Cầu nối
+            (BrSE). Trọng tâm là đọc tài liệu đặc tả (仕様書) và giao tiếp công việc thực tế.
           </p>
         </div>
 
-        <div className="hero-control-panel">
+        <div className="overview-control">
           <div className="month-slider-header">
-            <span className="month-slider-label">Tiến độ hiện tại của bạn</span>
+            <span className="month-slider-label">Tiến độ hiện tại</span>
             <span className="month-slider-value">Tháng {currentMonth} / 18</span>
           </div>
           <input
@@ -78,18 +73,18 @@ export function RoadmapView({
             <span>T18</span>
           </div>
 
-          <div className="hero-kpi-strip">
-            <div className="hero-kpi-item">
-              <span className="hero-kpi-num">{selectedPhase.jlptTarget}</span>
-              <span className="hero-kpi-label">Mục tiêu giai đoạn</span>
+          <div className="overview-kpi-strip">
+            <div className="overview-kpi-item">
+              <span className="overview-kpi-num">{selectedPhase.jlptTarget}</span>
+              <span className="overview-kpi-label">Mục tiêu giai đoạn</span>
             </div>
-            <div className="hero-kpi-item">
-              <span className="hero-kpi-num">{selectedPhase.kpiKanji}</span>
-              <span className="hero-kpi-label">Mốc Kanji</span>
+            <div className="overview-kpi-item">
+              <span className="overview-kpi-num">{selectedPhase.kpiKanji}</span>
+              <span className="overview-kpi-label">Mốc Kanji</span>
             </div>
-            <div className="hero-kpi-item">
-              <span className="hero-kpi-num">{overallPercent}%</span>
-              <span className="hero-kpi-label">
+            <div className="overview-kpi-item">
+              <span className="overview-kpi-num">{overallPercent}%</span>
+              <span className="overview-kpi-label">
                 Checklist ({completedChecklistCount}/{totalChecklistCount})
               </span>
             </div>
@@ -97,12 +92,12 @@ export function RoadmapView({
         </div>
       </section>
 
-      {/* 4-Phase Horizontal Milestone Ribbon */}
+      {/* 4-Phase Ribbon */}
       <div className="section-header">
         <div>
           <h3 className="section-title">1. Tổng quan 4 Giai đoạn (Milestones)</h3>
           <p className="section-subtitle">
-            Chọn từng giai đoạn để xem KPI đầu ra, giáo trình cốt lõi và đánh dấu tiến độ thực thi.
+            Chọn từng giai đoạn để xem KPI đầu ra, tài liệu cốt lõi và đánh dấu tiến độ thực thi.
           </p>
         </div>
       </div>
@@ -126,13 +121,13 @@ export function RoadmapView({
             >
               <div className="phase-node-top">
                 <span className="phase-code">
-                  {phase.code} {isCurrent ? '• Đang học' : ''}
+                  {phase.code} {isCurrent ? '(Đang học)' : ''}
                 </span>
-                <span className="jlpt-pill">{isCompleted ? '✓ ' : ''}{phase.jlptTarget}</span>
+                <span className="jlpt-pill">{phase.jlptTarget}</span>
               </div>
               <h4 className="phase-node-title">{phase.title}</h4>
               <div className="phase-node-meta">
-                ~{phase.kpiVocab.toLocaleString('vi-VN')} từ • {phase.kpiKanji} Kanji •{' '}
+                ~{phase.kpiVocab.toLocaleString('vi-VN')} từ / {phase.kpiKanji} Kanji /{' '}
                 {phase.dailyHours}
               </div>
               <div className="progress-track" aria-hidden="true">
@@ -150,10 +145,10 @@ export function RoadmapView({
       <div className="phase-detail-grid">
         <div className="card phase-summary-card">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-              <Target size={16} color="var(--accent-blueprint)" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.3rem' }}>
+              <Target size={15} color="var(--accent-primary)" />
               <span className="phase-code">
-                {selectedPhase.monthRange.toUpperCase()} • MỤC TIÊU {selectedPhase.jlptTarget}
+                {selectedPhase.monthRange} ({selectedPhase.jlptTarget})
               </span>
             </div>
             <h3 className="section-title">{selectedPhase.title}</h3>
@@ -181,7 +176,7 @@ export function RoadmapView({
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 color: 'var(--ink-secondary)',
-                marginBottom: '0.4rem',
+                marginBottom: '0.35rem',
               }}
             >
               Mục tiêu đầu ra (KPI)
@@ -200,7 +195,7 @@ export function RoadmapView({
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 color: 'var(--ink-secondary)',
-                marginBottom: '0.5rem',
+                marginBottom: '0.45rem',
               }}
             >
               <BookOpen size={14} />
@@ -226,7 +221,7 @@ export function RoadmapView({
             <div>
               <h3 className="section-title">Checklist Thực thi Giai đoạn {selectedPhase.order}</h3>
               <p className="section-subtitle">
-                Nhấn vào từng mục để đánh dấu hoàn thành (tự động lưu trên trình duyệt).
+                Nhấn vào từng mục để đánh dấu hoàn thành (tự động lưu trong trình duyệt).
               </p>
             </div>
           </div>
@@ -250,7 +245,7 @@ export function RoadmapView({
                   }}
                 >
                   <div className="check-box" aria-hidden="true">
-                    {isChecked && <Check size={14} strokeWidth={3} />}
+                    {isChecked && <Check size={13} strokeWidth={3} />}
                   </div>
                   <div className="checklist-body">
                     <div className="checklist-top">
