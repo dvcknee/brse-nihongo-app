@@ -1,48 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DAILY_BLOCKS, INITIAL_TECH_TERMS, ROADMAP_PHASES, TechTerm } from '../data/roadmapData';
+import {
+  calculateDailyMinutes,
+  calculateStreak,
+  DEFAULT_STUDY_STATE,
+  getDateKey,
+  parseImportedState,
+  StudyState,
+} from '../utils/studyLogic';
 
 const STORAGE_KEY = 'kakehashi_brse_state_v1';
-
-export interface StudyState {
-  currentMonth: number;
-  checkedTasks: Record<string, boolean>;
-  dailyDoneByDate: Record<string, string[]>;
-  platformMetrics: Record<string, string>;
-  masteredTermIds: string[];
-  customTerms: TechTerm[];
-}
-
-const DEFAULT_STATE: StudyState = {
-  currentMonth: 1,
-  checkedTasks: {},
-  dailyDoneByDate: {},
-  platformMetrics: {},
-  masteredTermIds: [],
-  customTerms: [],
-};
-
-function getDateKey(date: Date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 function loadState(): StudyState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
-    const parsed = JSON.parse(raw) as Partial<StudyState>;
-    return {
-      currentMonth: typeof parsed.currentMonth === 'number' ? parsed.currentMonth : 1,
-      checkedTasks: parsed.checkedTasks ?? {},
-      dailyDoneByDate: parsed.dailyDoneByDate ?? {},
-      platformMetrics: parsed.platformMetrics ?? {},
-      masteredTermIds: Array.isArray(parsed.masteredTermIds) ? parsed.masteredTermIds : [],
-      customTerms: Array.isArray(parsed.customTerms) ? parsed.customTerms : [],
-    };
+    if (!raw) return DEFAULT_STUDY_STATE;
+    const result = parseImportedState(raw);
+    return result.ok && result.state ? result.state : DEFAULT_STUDY_STATE;
   } catch {
-    return DEFAULT_STATE;
+    return DEFAULT_STUDY_STATE;
   }
 }
 
@@ -133,7 +109,7 @@ export function useStudyStore() {
   };
 
   const resetAllProgress = () => {
-    setState(DEFAULT_STATE);
+    setState(DEFAULT_STUDY_STATE);
   };
 
   const exportProgressJson = (): string => {
@@ -149,34 +125,12 @@ export function useStudyStore() {
   };
 
   const importProgressJson = (rawJson: string): { ok: boolean; error?: string } => {
-    try {
-      const parsed = JSON.parse(rawJson) as { data?: Partial<StudyState> } & Partial<StudyState>;
-      const source = parsed.data ?? parsed;
-      if (!source || typeof source !== 'object') {
-        return { ok: false, error: 'File JSON không đúng định dạng backup.' };
-      }
-      setState({
-        currentMonth:
-          typeof source.currentMonth === 'number'
-            ? Math.max(1, Math.min(18, Math.round(source.currentMonth)))
-            : 1,
-        checkedTasks:
-          source.checkedTasks && typeof source.checkedTasks === 'object' ? source.checkedTasks : {},
-        dailyDoneByDate:
-          source.dailyDoneByDate && typeof source.dailyDoneByDate === 'object'
-            ? source.dailyDoneByDate
-            : {},
-        platformMetrics:
-          source.platformMetrics && typeof source.platformMetrics === 'object'
-            ? source.platformMetrics
-            : {},
-        masteredTermIds: Array.isArray(source.masteredTermIds) ? source.masteredTermIds : [],
-        customTerms: Array.isArray(source.customTerms) ? source.customTerms : [],
-      });
-      return { ok: true };
-    } catch {
-      return { ok: false, error: 'Không đọc được file JSON. Kiểm tra lại nội dung file.' };
+    const result = parseImportedState(rawJson);
+    if (!result.ok || !result.state) {
+      return { ok: false, error: result.error };
     }
+    setState(result.state);
+    return { ok: true };
   };
 
   const allTerms = useMemo(
@@ -186,11 +140,10 @@ export function useStudyStore() {
 
   const todayCompletedBlocks = state.dailyDoneByDate[todayKey] ?? [];
 
-  const todayMinutes = useMemo(() => {
-    return DAILY_BLOCKS.reduce((sum, block) => {
-      return todayCompletedBlocks.includes(block.id) ? sum + block.durationMinutes : sum;
-    }, 0);
-  }, [todayCompletedBlocks]);
+  const todayMinutes = useMemo(
+    () => calculateDailyMinutes(todayCompletedBlocks),
+    [todayCompletedBlocks]
+  );
 
   const totalDailyMinutes = useMemo(
     () => DAILY_BLOCKS.reduce((sum, block) => sum + block.durationMinutes, 0),
@@ -205,40 +158,20 @@ export function useStudyStore() {
       d.setDate(d.getDate() - i);
       const key = getDateKey(d);
       const doneIds = state.dailyDoneByDate[key] ?? [];
-      const minutes = DAILY_BLOCKS.reduce(
-        (sum, b) => (doneIds.includes(b.id) ? sum + b.durationMinutes : sum),
-        0
-      );
       days.push({
         key,
         label: weekdayLabels[d.getDay()],
-        minutes,
+        minutes: calculateDailyMinutes(doneIds),
         isToday: i === 0,
       });
     }
     return days;
   }, [state.dailyDoneByDate]);
 
-  const streakDays = useMemo(() => {
-    let streak = 0;
-    const d = new Date();
-    // If today has 0 blocks yet, check starting from yesterday
-    const todayCount = (state.dailyDoneByDate[getDateKey(d)] ?? []).length;
-    if (todayCount === 0) {
-      d.setDate(d.getDate() - 1);
-    }
-    while (true) {
-      const key = getDateKey(d);
-      const count = (state.dailyDoneByDate[key] ?? []).length;
-      if (count > 0) {
-        streak += 1;
-        d.setDate(d.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }, [state.dailyDoneByDate]);
+  const streakDays = useMemo(
+    () => calculateStreak(state.dailyDoneByDate),
+    [state.dailyDoneByDate]
+  );
 
   const totalChecklistCount = useMemo(
     () => ROADMAP_PHASES.reduce((sum, p) => sum + p.checklist.length, 0),

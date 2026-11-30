@@ -9,8 +9,10 @@ import {
   Plus,
   RotateCw,
   Trash2,
+  Volume2,
 } from 'lucide-react';
 import { TechTerm } from '../data/roadmapData';
+import { isSpeechSupported, speakJapanese } from '../utils/speech';
 
 interface GlossaryViewProps {
   terms: TechTerm[];
@@ -100,6 +102,8 @@ export function GlossaryView({
     setExampleVi('');
     setShowAddForm(false);
   };
+
+  const speechReady = isSpeechSupported();
 
   const masteredCount = masteredTermIds.length;
 
@@ -412,6 +416,18 @@ export function GlossaryView({
                 <span>Lật thẻ</span>
               </button>
 
+              {speechReady && (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => speakJapanese(isFlipped ? activeCard.exampleJp : activeCard.kanji)}
+                  title={isFlipped ? 'Nghe phát âm câu ví dụ' : 'Nghe phát âm thuật ngữ'}
+                >
+                  <Volume2 size={15} />
+                  <span>{isFlipped ? 'Nghe ví dụ' : 'Phát âm'}</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 className={`btn ${
@@ -482,20 +498,54 @@ export function GlossaryView({
                   </div>
                 </div>
 
-                <div>
-                  <div className="term-kanji">{term.kanji}</div>
-                  {showReading && (
-                    <div className="term-reading">
-                      {term.kana} • {term.romaji}
-                    </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                  <div>
+                    <div className="term-kanji">{term.kanji}</div>
+                    {showReading && (
+                      <div className="term-reading">
+                        {term.kana} • {term.romaji}
+                      </div>
+                    )}
+                    {term.hanViet && <div className="term-hanviet">Hán Việt: {term.hanViet}</div>}
+                  </div>
+                  {speechReady && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ padding: '0.35rem 0.5rem' }}
+                      onClick={() => speakJapanese(term.kanji)}
+                      aria-label={`Nghe phát âm ${term.kanji}`}
+                      title="Nghe phát âm tiếng Nhật (ja-JP)"
+                    >
+                      <Volume2 size={15} />
+                    </button>
                   )}
-                  {term.hanViet && <div className="term-hanviet">Hán Việt: {term.hanViet}</div>}
                 </div>
 
                 <div className="term-meaning">{term.meaningVi}</div>
 
                 <div className="term-example">
-                  <div className="term-example-jp">{term.exampleJp}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.4rem' }}>
+                    <div className="term-example-jp">{term.exampleJp}</div>
+                    {speechReady && (
+                      <button
+                        type="button"
+                        onClick={() => speakJapanese(term.exampleJp)}
+                        aria-label="Nghe câu ví dụ tiếng Nhật"
+                        title="Nghe câu ví dụ"
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: 'var(--accent-primary)',
+                          cursor: 'pointer',
+                          padding: '2px',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Volume2 size={14} />
+                      </button>
+                    )}
+                  </div>
                   <div className="term-example-vi">{term.exampleVi}</div>
                 </div>
 
